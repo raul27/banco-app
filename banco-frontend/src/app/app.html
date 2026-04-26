@@ -1,0 +1,55 @@
+<main class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark">BANCO</span>
+    </div>
+
+    <nav class="sidebar__nav">
+      @for (section of sections; track trackBySection($index, section)) {
+        <button
+          type="button"
+          class="sidebar__link"
+          [class.sidebar__link--active]="activeSection() === section.key"
+          (click)="switchSection(section.key)"
+        >
+          {{ section.label }}
+        </button>
+      }
+    </nav>
+  </aside>
+
+  <section class="workspace">
+    @if (notice(); as noticeData) {
+      <section class="notice" [class.notice--error]="noticeData.type === 'error'">
+        <strong>{{ noticeData.title }}</strong>
+        <span>{{ noticeData.detail }}</span>
+      </section>
+    }
+
+    @if (validationMessages().length > 0) {
+      <section class="validation-box">
+        <strong>Validaciones</strong>
+        <ul>
+          @for (message of validationMessages(); track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @switch (activeSection()) {
+      @case ('clientes') {
+        <app-clientes-page />
+      }
+      @case ('cuentas') {
+        <app-cuentas-page />
+      }
+      @case ('movimientos') {
+        <app-movimientos-page />
+      }
+      @case ('reportes') {
+        <app-reportes-page />
+      }
+    }
+  </section>
+</main>

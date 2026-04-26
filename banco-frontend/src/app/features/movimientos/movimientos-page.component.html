@@ -1,0 +1,126 @@
+<section class="panel-grid">
+  <article class="panel">
+    <div class="panel__heading">
+      <h2>Movimientos</h2>
+
+      <div class="panel__heading-actions">
+        <input
+          class="search-input toolbar-search"
+          [ngModel]="searchTerm"
+          (ngModelChange)="onSearch($event)"
+          aria-label="Buscar movimientos"
+        />
+        <button type="button" class="primary-button" (click)="openCreateModal()">Nuevo</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Saldo</th>
+            <th>Cuenta</th>
+            <th class="actions-col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="6" class="empty-cell">Cargando movimientos...</td>
+            </tr>
+          } @else {
+            @for (movimiento of filteredMovimientos(); track trackByMovimiento($index, movimiento)) {
+              <tr>
+                <td>{{ formatDateTime(movimiento.fecha) }}</td>
+                <td>{{ movimiento.tipoMovimiento }}</td>
+                <td>{{ formatCurrency(movimiento.valor) }}</td>
+                <td>{{ formatCurrency(movimiento.saldo) }}</td>
+                <td>{{ movimiento.numeroCuenta }}</td>
+                <td class="row-actions">
+                  <button type="button" class="text-button" (click)="edit(movimiento)">Editar</button>
+                  <button type="button" class="text-button text-button--danger" (click)="remove(movimiento)">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-cell">No hay movimientos para mostrar.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+@if (showFormModal()) {
+  <div class="modal-backdrop">
+    <article class="modal-card modal-card--compact" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h3>{{ editingMovimientoId === null ? 'Nuevo movimiento' : 'Editar movimiento' }}</h3>
+        <button type="button" class="modal-close" (click)="closeFormModal()">X</button>
+      </header>
+
+      @if (modalNotice(); as noticeData) {
+        <section class="notice" [class.notice--error]="noticeData.type === 'error'">
+          <strong>{{ noticeData.title }}</strong>
+          <span>{{ noticeData.detail }}</span>
+        </section>
+      }
+
+      @if (modalValidationMessages().length > 0) {
+        <section class="validation-box">
+          <strong>Validaciones</strong>
+          <ul>
+            @for (message of modalValidationMessages(); track message) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <div class="form-grid form-grid--two-columns">
+        <label>
+          <span>Fecha</span>
+          <input type="datetime-local" [(ngModel)]="form.fecha" />
+        </label>
+        <label>
+          <span>Tipo</span>
+          <select [(ngModel)]="form.tipoMovimiento">
+            <option value="CREDITO">Credito</option>
+            <option value="DEBITO">Debito</option>
+          </select>
+        </label>
+        <label>
+          <span>Valor <strong class="required-mark">*</strong></span>
+          <input
+            [ngModel]="valorInputValue()"
+            (ngModelChange)="onValorChange($event)"
+            (keydown)="onValorKeyDown($event)"
+            (paste)="onValorPaste($event)"
+            inputmode="decimal"
+          />
+        </label>
+        <label>
+          <span>Numero de cuenta <strong class="required-mark">*</strong></span>
+          <select [(ngModel)]="form.numeroCuenta">
+            <option value="">Seleccione</option>
+            @for (cuenta of cuentas(); track trackByCuenta($index, cuenta)) {
+              <option [value]="cuenta.numeroCuenta">{{ cuenta.numeroCuenta }} - {{ cuenta.tipoCuenta }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="ghost-button" (click)="closeFormModal()">Cancelar</button>
+        <button type="button" class="primary-button" (click)="save()">Guardar</button>
+      </div>
+    </article>
+  </div>
+}

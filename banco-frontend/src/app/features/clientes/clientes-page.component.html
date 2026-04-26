@@ -1,0 +1,148 @@
+<section class="panel-grid">
+  <article class="panel">
+    <div class="panel__heading">
+      <h2>Clientes</h2>
+
+      <div class="panel__heading-actions">
+        <input
+          class="search-input toolbar-search"
+          [ngModel]="searchTerm"
+          (ngModelChange)="onSearch($event)"
+          aria-label="Buscar clientes"
+        />
+        <button type="button" class="primary-button" (click)="openCreateModal()">Nuevo</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Genero</th>
+            <th>Identificacion</th>
+            <th>Telefono</th>
+            <th>Estado</th>
+            <th class="actions-col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="6" class="empty-cell">Cargando clientes...</td>
+            </tr>
+          } @else {
+            @for (cliente of filteredClientes(); track trackByCliente($index, cliente)) {
+              <tr>
+                <td>{{ cliente.nombre }}</td>
+                <td>{{ generoLabel(cliente.genero) }}</td>
+                <td>{{ cliente.identificacion }}</td>
+                <td>{{ cliente.telefono || 'Sin dato' }}</td>
+                <td><span class="tag">{{ statusLabel(cliente.estado) }}</span></td>
+                <td class="row-actions">
+                  <button type="button" class="text-button" (click)="edit(cliente)">Editar</button>
+                  <button type="button" class="text-button text-button--danger" (click)="remove(cliente)">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-cell">No hay clientes para mostrar.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+@if (showFormModal()) {
+  <div class="modal-backdrop">
+    <article class="modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h3>{{ editingClienteId === null ? 'Nuevo cliente' : 'Editar cliente' }}</h3>
+        <button type="button" class="modal-close" (click)="closeFormModal()">X</button>
+      </header>
+
+      @if (modalNotice(); as noticeData) {
+        <section class="notice" [class.notice--error]="noticeData.type === 'error'">
+          <strong>{{ noticeData.title }}</strong>
+          <span>{{ noticeData.detail }}</span>
+        </section>
+      }
+
+      @if (modalValidationMessages().length > 0) {
+        <section class="validation-box">
+          <strong>Validaciones</strong>
+          <ul>
+            @for (message of modalValidationMessages(); track message) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <div class="form-grid form-grid--two-columns">
+        <label>
+          <span>Nombre <strong class="required-mark">*</strong></span>
+          <input [(ngModel)]="form.nombre" />
+        </label>
+        <label>
+          <span>Genero <strong class="required-mark">*</strong></span>
+          <select [(ngModel)]="form.genero">
+            <option [ngValue]="null">Seleccione</option>
+            @for (genero of generos; track trackByGenero($index, genero)) {
+              <option [ngValue]="genero.value">{{ genero.label }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Edad</span>
+          <input type="number" [(ngModel)]="form.edad" />
+        </label>
+        <label>
+          <span>Identificacion <strong class="required-mark">*</strong></span>
+          <input [(ngModel)]="form.identificacion" />
+        </label>
+        <label>
+          <span>Direccion</span>
+          <input [(ngModel)]="form.direccion" />
+        </label>
+        <label>
+          <span>Telefono</span>
+          <input
+            [ngModel]="form.telefono"
+            (ngModelChange)="onTelefonoChange($event)"
+            (keydown)="onTelefonoKeyDown($event)"
+            (paste)="onTelefonoPaste($event)"
+            inputmode="numeric"
+            pattern="[0-9]*"
+          />
+        </label>
+        <label>
+          <span>
+            Contrasena
+            @if (editingClienteId === null) {
+              <strong class="required-mark">*</strong>
+            }
+          </span>
+          <input type="password" [(ngModel)]="form.contrasena" />
+        </label>
+        <label>
+          <span>Estado</span>
+          <select [(ngModel)]="form.estado">
+            <option [ngValue]="true">Activo</option>
+            <option [ngValue]="false">Inactivo</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="ghost-button" (click)="closeFormModal()">Cancelar</button>
+        <button type="button" class="primary-button" (click)="save()">Guardar</button>
+      </div>
+    </article>
+  </div>
+}

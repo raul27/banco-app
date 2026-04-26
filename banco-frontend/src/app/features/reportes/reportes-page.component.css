@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+
+.report-form {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 920px;
+}
+
+.report-form__cliente {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.report-form__dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 280px));
+  gap: 0.9rem;
+}
+
+.report-form__dates label {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.report-context {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.summary-card small {
+  color: #67738b;
+}
+
+.report-balance {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: end;
+}
+
+.report-balance span {
+  color: #67738b;
+  font-size: 0.82rem;
+}
+
+.report-balance strong {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 860px) {
+  .report-form {
+    max-width: 100%;
+  }
+
+  .report-form__dates {
+    grid-template-columns: 1fr;
+  }
+
+  .report-context {
+    grid-template-columns: 1fr;
+  }
+}

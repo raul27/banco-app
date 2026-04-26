@@ -1,0 +1,123 @@
+<section class="panel-grid panel-grid--reports">
+  <article class="panel">
+    <div class="panel__heading">
+      <h2>Generar reporte</h2>
+    </div>
+
+    <div class="report-form">
+      <label class="report-form__cliente">
+        <span>Cliente</span>
+        <select [(ngModel)]="form.clienteId">
+          <option [ngValue]="null">Seleccione</option>
+          @for (cliente of clientes(); track trackByCliente($index, cliente)) {
+            <option [ngValue]="cliente.id">{{ cliente.nombre }} - {{ cliente.identificacion }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="report-form__dates">
+        <label>
+          <span>Desde</span>
+          <input type="date" [(ngModel)]="form.desde" />
+        </label>
+        <label>
+          <span>Hasta</span>
+          <input type="date" [(ngModel)]="form.hasta" />
+        </label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="primary-button" (click)="generate()">Consultar</button>
+      <button type="button" class="ghost-button" (click)="downloadPdf()">Descargar PDF</button>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel__heading">
+      <h2>Resumen del reporte</h2>
+    </div>
+
+    @if (reporte(); as reportData) {
+      <div class="report-context">
+        <div class="summary-card">
+          <span>Cliente</span>
+          <strong>{{ selectedCliente() ?? 'Sin dato' }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Rango consultado</span>
+          <strong>{{ reportData.desde }} a {{ reportData.hasta }}</strong>
+          <small>Se listan las cuentas asociadas y sus totales dentro de estas fechas.</small>
+        </div>
+      </div>
+
+      <div class="report-summary">
+        <div class="summary-card">
+          <span>Cuentas</span>
+          <strong>{{ summary().cuentas }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total creditos</span>
+          <strong>{{ formatCurrency(summary().creditos) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total debitos</span>
+          <strong>{{ formatCurrency(summary().debitos) }}</strong>
+        </div>
+      </div>
+
+      <div class="report-list">
+        @for (cuenta of reportData.cuentas; track trackByCuenta($index, cuenta)) {
+          <article class="report-card">
+            <header class="report-card__header">
+              <div>
+                <h3>{{ cuenta.numeroCuenta }}</h3>
+                <p>{{ cuenta.tipoCuenta }}</p>
+              </div>
+              <div class="report-balance">
+                <span>Saldo actual</span>
+                <strong>{{ formatCurrency(cuenta.saldo) }}</strong>
+              </div>
+            </header>
+
+            <div class="report-card__metrics">
+              <span>Creditos: {{ formatCurrency(cuenta.totalCreditos) }}</span>
+              <span>Debitos: {{ formatCurrency(cuenta.totalDebitos) }}</span>
+            </div>
+
+            <div class="table-wrap table-wrap--compact">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                    <th>Saldo disponible</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (movimiento of cuenta.movimientos; track movimiento.fecha + movimiento.valor) {
+                    <tr>
+                      <td>{{ formatDate(movimiento.fecha) }}</td>
+                      <td>{{ movimiento.tipoMovimiento }}</td>
+                      <td>{{ formatCurrency(movimiento.valor) }}</td>
+                      <td>{{ formatCurrency(movimiento.saldoDisponible) }}</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="4" class="empty-cell">No hubo movimientos en el rango seleccionado.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        Consulta un cliente y un rango de fechas para visualizar su reporte y habilitar la descarga del PDF.
+      </div>
+    }
+  </article>
+</section>

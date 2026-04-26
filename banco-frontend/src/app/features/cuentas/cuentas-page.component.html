@@ -1,0 +1,133 @@
+<section class="panel-grid">
+  <article class="panel">
+    <div class="panel__heading">
+      <h2>Cuentas</h2>
+
+      <div class="panel__heading-actions">
+        <input
+          class="search-input toolbar-search"
+          [ngModel]="searchTerm"
+          (ngModelChange)="onSearch($event)"
+          aria-label="Buscar cuentas"
+        />
+        <button type="button" class="primary-button" (click)="openCreateModal()">Nuevo</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Numero</th>
+            <th>Tipo</th>
+            <th>Saldo inicial</th>
+            <th>Cliente</th>
+            <th>Estado</th>
+            <th class="actions-col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="6" class="empty-cell">Cargando cuentas...</td>
+            </tr>
+          } @else {
+            @for (cuenta of filteredCuentas(); track trackByCuenta($index, cuenta)) {
+              <tr>
+                <td>{{ cuenta.numeroCuenta }}</td>
+                <td>{{ cuenta.tipoCuenta }}</td>
+                <td>{{ formatCurrency(cuenta.saldoInicial) }}</td>
+                <td>{{ clienteLabel(cuenta.clienteId) }}</td>
+                <td><span class="tag">{{ statusLabel(cuenta.estado) }}</span></td>
+                <td class="row-actions">
+                  <button type="button" class="text-button" (click)="edit(cuenta)">Editar</button>
+                  <button type="button" class="text-button text-button--danger" (click)="remove(cuenta)">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-cell">No hay cuentas para mostrar.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+@if (showFormModal()) {
+  <div class="modal-backdrop">
+    <article class="modal-card modal-card--compact" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h3>{{ editingCuentaId === null ? 'Nueva cuenta' : 'Editar cuenta' }}</h3>
+        <button type="button" class="modal-close" (click)="closeFormModal()">X</button>
+      </header>
+
+      @if (modalNotice(); as noticeData) {
+        <section class="notice" [class.notice--error]="noticeData.type === 'error'">
+          <strong>{{ noticeData.title }}</strong>
+          <span>{{ noticeData.detail }}</span>
+        </section>
+      }
+
+      @if (modalValidationMessages().length > 0) {
+        <section class="validation-box">
+          <strong>Validaciones</strong>
+          <ul>
+            @for (message of modalValidationMessages(); track message) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <div class="form-grid form-grid--two-columns">
+        <label>
+          <span>Numero de cuenta <strong class="required-mark">*</strong></span>
+          <input [(ngModel)]="form.numeroCuenta" />
+        </label>
+        <label>
+          <span>Tipo</span>
+          <select [(ngModel)]="form.tipoCuenta">
+            <option value="AHORRO">Ahorro</option>
+            <option value="CORRIENTE">Corriente</option>
+          </select>
+        </label>
+        <label>
+          <span>Saldo inicial</span>
+          <input
+            [ngModel]="saldoInicialInputValue()"
+            (ngModelChange)="onSaldoInicialChange($event)"
+            (keydown)="onSaldoInicialKeyDown($event)"
+            (paste)="onSaldoInicialPaste($event)"
+            inputmode="decimal"
+          />
+        </label>
+        <label>
+          <span>Cliente <strong class="required-mark">*</strong></span>
+          <select [(ngModel)]="form.clienteId">
+            <option [ngValue]="0">Seleccione</option>
+            @for (cliente of clientes(); track trackByCliente($index, cliente)) {
+              <option [ngValue]="cliente.id">{{ cliente.nombre }} - {{ cliente.identificacion }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Estado</span>
+          <select [(ngModel)]="form.estado">
+            <option [ngValue]="true">Activa</option>
+            <option [ngValue]="false">Inactiva</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="ghost-button" (click)="closeFormModal()">Cancelar</button>
+        <button type="button" class="primary-button" (click)="save()">Guardar</button>
+      </div>
+    </article>
+  </div>
+}
