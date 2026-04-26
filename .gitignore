@@ -31,7 +31,3 @@ build/
 
 ### VS Code ###
 .vscode/
-
-### Frontend ###
-banco-frontend/node_modules/
-banco-frontend/dist/

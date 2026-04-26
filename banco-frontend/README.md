@@ -1,59 +1,49 @@
-# BancoFrontend
+# Banco Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.8.
+Frontend del sistema bancario construido con **Angular 21**, **TypeScript**, **CSS plano** y **Jest** para pruebas unitarias.
 
-## Development server
+La aplicacion permite gestionar:
 
-To start a local development server, run:
+- clientes;
+- cuentas;
+- movimientos;
+- reportes.
 
-```bash
-ng serve
-```
+## Pruebas unitarias
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Este proyecto usa **Jest** como framework de pruebas unitarias, junto con:
 
-## Code scaffolding
+- `jest-preset-angular` para integrar Jest con Angular;
+- `jsdom` para simular el DOM;
+- `TestBed` de Angular para montar componentes y servicios en pruebas.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Como ejecutar las pruebas
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Desde la carpeta `banco-frontend`:
 
 ```bash
-ng build
+npm test
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+En PowerShell, si la ejecucion de scripts esta restringida, puede usarse:
 
 ```bash
-ng test
+npm.cmd test
 ```
 
-## Running end-to-end tests
+### Modo observacion
 
-For end-to-end (e2e) testing, run:
+Para ejecutar las pruebas y dejarlas observando cambios:
 
 ```bash
-ng e2e
+npm run test:watch
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### Cobertura
 
-## Additional Resources
+Si se desea generar cobertura:
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npx jest --coverage
+```
+
